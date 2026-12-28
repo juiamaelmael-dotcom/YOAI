@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="OfflineAIAssistant.Views.LegalPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:OfflineAIAssistant.Views.Components"
+    xmlns:vm="clr-namespace:OfflineAIAssistant.ViewModels"
+    x:DataType="vm:LegalViewModel"
+    Title="{Binding Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,32" Spacing="12">
+
+            <components:SectionCard Heading="Your privacy">
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding PrivacyPoints}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Label Text="{Binding ., StringFormat='• {0}'}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </components:SectionCard>
+
+            <Label Text="AI models" Style="{StaticResource SectionHeadingLabel}" Margin="0,8,0,0" />
+            <Label
+                Text="Models are downloaded on request. Each one has its own license. Tap an entry to read it in your browser."
+                Style="{StaticResource CaptionLabel}" />
+            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Models}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NoticeItemViewModel">
+                        <Border Style="{StaticResource CardBorder}" SemanticProperties.Hint="Opens the license in the browser">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding Name}" Style="{StaticResource SectionHeadingLabel}" FontSize="16" />
+                                <Label Text="{Binding License}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding Use}" Style="{StaticResource CaptionLabel}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="Open-source software" Style="{StaticResource SectionHeadingLabel}" Margin="0,8,0,0" />
+            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Libraries}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NoticeItemViewModel">
+                        <Border Style="{StaticResource CardBorder}" SemanticProperties.Hint="Opens the license in the browser">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding Name}" Style="{StaticResource SectionHeadingLabel}" FontSize="16" />
+                                <Label Text="{Binding License}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding Use}" Style="{StaticResource CaptionLabel}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Button
+                Text="{Binding ToggleText}"
+                Style="{StaticResource SecondaryButton}"
+                Command="{Binding ToggleFullTextCommand}"
+                Margin="0,8,0,0" />
+            <Label Text="{Binding FullText}" FontSize="11" IsVisible="{Binding ShowFullText}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

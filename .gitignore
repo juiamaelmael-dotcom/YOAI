@@ -1,0 +1,27 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Local data and downloaded models
+*.db
+*.db-shm
+*.db-wal
+*.gguf
+*.gguf.partial
+
+# Android packages and signing keys
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+.env
+.env.*
+!.env.example
+
+Here/
+*.tmp

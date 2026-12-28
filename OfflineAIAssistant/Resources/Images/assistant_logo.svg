@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="0 0 768 768">
+  <rect width="768" height="768" fill="#0B132A" />
+  <circle cx="384" cy="384" r="255" fill="none" stroke="#173979" stroke-width="12" />
+  <circle cx="384" cy="384" r="232" fill="none" stroke="#20C9E8" stroke-width="24" />
+  <g fill="none" stroke="#1768FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+	<path d="M384 238 510 311 510 457 384 530 258 457 258 311Z" />
+	<path d="M384 238V345M510 311 422 362M510 457 422 406M384 530V423M258 457 346 406M258 311 346 362" />
+  </g>
+  <g fill="#20C9E8">
+	<circle cx="384" cy="238" r="18" />
+	<circle cx="510" cy="311" r="18" />
+	<circle cx="510" cy="457" r="18" />
+	<circle cx="384" cy="530" r="18" />
+	<circle cx="258" cy="457" r="18" />
+	<circle cx="258" cy="311" r="18" />
+  </g>
+  <g fill="none" stroke="#1768FF" stroke-linecap="round" stroke-width="5">
+	<path d="M365 345V326M384 345V316M403 345V326M365 423V442M384 423V452M403 423V442M346 364H327M346 384H317M346 404H327M422 364H441M422 384H451M422 404H441" />
+  </g>
+  <rect x="346" y="346" width="76" height="76" rx="18" fill="#091842" stroke="#1768FF" stroke-width="7" />
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+	<path d="M359 399 370 368 381 399M365 386H376M393 368V399" />
+  </g>
+</svg>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="OfflineAIAssistant.Views.DeviceCompatibilityPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:OfflineAIAssistant.Views.Components"
+    xmlns:vm="clr-namespace:OfflineAIAssistant.ViewModels"
+    x:DataType="vm:DeviceCompatibilityViewModel"
+    Title="{Binding Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+
+            <ActivityIndicator
+                IsRunning="{Binding IsBusy}"
+                IsVisible="{Binding IsBusy}"
+                Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+
+            <components:SectionCard Heading="Compatibility result">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding ResultTitle}" Style="{StaticResource SectionHeadingLabel}" />
+                    <Label Text="{Binding ResultSummary}" Style="{StaticResource CaptionLabel}" />
+                </VerticalStackLayout>
+            </components:SectionCard>
+
+            <components:SectionCard Heading="This device">
+                <VerticalStackLayout Spacing="8">
+                    <components:InfoRow Caption="Device" Value="{Binding DeviceText}" />
+                    <components:InfoRow Caption="Android" Value="{Binding AndroidVersionText}" />
+                    <components:InfoRow Caption="Processor" Value="{Binding ProcessorText}" />
+                    <components:InfoRow Caption="Total memory" Value="{Binding TotalRamText}" />
+                    <components:InfoRow Caption="Memory free now" Value="{Binding AvailableRamText}" />
+                    <components:InfoRow Caption="Storage" Value="{Binding StorageText}" />
+                </VerticalStackLayout>
+            </components:SectionCard>
+
+            <components:SectionCard Heading="Recommended model category">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding ModelCategoryText}" Style="{StaticResource SectionHeadingLabel}" />
+                    <Label Text="{Binding ModelCategoryDescription}" Style="{StaticResource CaptionLabel}" />
+                    <Label
+                        Text="This is a preliminary guide. Final recommendations will also consider each model's size, compression level, and engine requirements."
+                        Style="{StaticResource CaptionLabel}" />
+                </VerticalStackLayout>
+            </components:SectionCard>
+
+            <components:SectionCard Heading="Warnings" IsVisible="{Binding HasWarnings}">
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Warnings}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Label Text="{Binding .}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </components:SectionCard>
+
+            <Button
+                Text="Check again"
+                Style="{StaticResource SecondaryButton}"
+                Command="{Binding LoadCommand}"
+                SemanticProperties.Hint="Reads the device information again" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

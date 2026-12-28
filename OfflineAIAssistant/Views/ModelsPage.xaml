@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="OfflineAIAssistant.Views.ModelsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:OfflineAIAssistant.Views.Components"
+    xmlns:vm="clr-namespace:OfflineAIAssistant.ViewModels"
+    x:DataType="vm:ModelsViewModel"
+    Shell.NavBarIsVisible="False"
+    Title="{Binding Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PageInsets}" Spacing="{StaticResource SpacingRegular}">
+            <VerticalStackLayout Spacing="3">
+                <Label Text="Models" Style="{StaticResource HeadlineLabel}" FontSize="25" />
+                <Label Text="Private AI, running on this device" Style="{StaticResource CaptionLabel}" />
+            </VerticalStackLayout>
+            <components:SectionCard Heading="Working" IsVisible="{Binding IsWorking}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding OperationText}" Style="{StaticResource SectionHeadingLabel}" />
+                    <ProgressBar
+                        Progress="{Binding OperationFraction}"
+                        ProgressColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                        SemanticProperties.Description="Progress" />
+                    <Label Text="{Binding OperationProgressText}" Style="{StaticResource CaptionLabel}" />
+                    <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelOperationCommand}" />
+                </VerticalStackLayout>
+            </components:SectionCard>
+
+            <Label
+                Text="{Binding OperationMessage}"
+                IsVisible="{Binding HasOperationMessage}"
+                SemanticProperties.HeadingLevel="None" />
+
+            <VerticalStackLayout Spacing="3">
+                <Label Text="Installed" Style="{StaticResource SectionHeadingLabel}" />
+                <Label Text="No models are installed." IsVisible="{Binding HasNoModels}" Style="{StaticResource CaptionLabel}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Installed}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ModelItemViewModel">
+                        <Border Style="{StaticResource CardBorder}" Padding="14" Margin="0,2">
+                            <VerticalStackLayout Spacing="7">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Title}" Style="{StaticResource SectionHeadingLabel}" FontSize="16" />
+                                        <Label Text="{Binding Details}" Style="{StaticResource CaptionLabel}" FontSize="12" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="1" Text="READY" Style="{StaticResource EyebrowLabel}" TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" VerticalOptions="Start" IsVisible="{Binding Managed.IsReady}" />
+                                </Grid>
+                                <Label Text="Default model" IsVisible="{Binding IsDefault}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding StatusText}" FontSize="13" />
+                                <Label Text="{Binding FileText}" Style="{StaticResource CaptionLabel}" FontSize="12" />
+                                <Label Text="{Binding LicenseText}" Style="{StaticResource CaptionLabel}" FontSize="12" />
+                                <Label Text="{Binding ChecksumText}" Style="{StaticResource CaptionLabel}" FontSize="11" />
+                                <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Center">
+                                    <Button Text="Verify" Style="{StaticResource QuietButton}" Command="{Binding VerifyCommand}" />
+                                    <Button Text="Set default" Style="{StaticResource QuietButton}" Command="{Binding SetDefaultCommand}" IsVisible="{Binding CanSetDefault}" />
+                                    <Button Text="Remove" Style="{StaticResource QuietButton}" Command="{Binding RemoveCommand}" />
+                                </FlexLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Available to install" Style="{StaticResource SectionHeadingLabel}" IsVisible="{Binding HasAvailable}" />
+                <Label Text="Choose a verified model or import a ChatML-compatible chat model in GGUF format." Style="{StaticResource CaptionLabel}" />
+                <Button Text="Import compatible GGUF" Style="{StaticResource SecondaryButton}" Command="{Binding ImportCustomModelCommand}" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Available}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AvailableModelItemViewModel">
+                        <Border Style="{StaticResource CardBorder}" Padding="14" Margin="0,2">
+                            <VerticalStackLayout Spacing="7">
+                                <Label Text="{Binding Title}" Style="{StaticResource SectionHeadingLabel}" FontSize="16" />
+                                <Label Text="{Binding Description}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding SizeText}" FontSize="13" />
+                                <Label Text="{Binding LicenseText}" Style="{StaticResource CaptionLabel}" FontSize="12" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                    <Button Text="Download" Command="{Binding DownloadCommand}" />
+                                    <Button Grid.Column="1" Text="Import file" Style="{StaticResource SecondaryButton}" Command="{Binding ImportFileCommand}" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <components:SectionCard Heading="Storage">
+                <VerticalStackLayout Spacing="8">
+                    <components:InfoRow Caption="Models" Value="{Binding ModelsBytesText}" />
+                    <components:InfoRow Caption="Unfinished downloads" Value="{Binding PartialBytesText}" />
+                    <components:InfoRow Caption="App database" Value="{Binding DatabaseBytesText}" />
+                    <components:InfoRow Caption="Free on this phone" Value="{Binding FreeBytesText}" />
+                    <Label Text="{Binding OrphanText}" IsVisible="{Binding HasOrphans}" Style="{StaticResource CaptionLabel}" />
+                    <Button Text="Clean up unused files" Style="{StaticResource SecondaryButton}" Command="{Binding CleanUpCommand}" IsVisible="{Binding HasOrphans}" />
+                </VerticalStackLayout>
+            </components:SectionCard>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

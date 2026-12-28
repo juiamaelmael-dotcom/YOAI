@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="OfflineAIAssistant.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:OfflineAIAssistant.Views"
+    Shell.FlyoutBehavior="Disabled"
+    Title="YOAI">
+
+    <!-- The first item is what the app opens: it decides where to go next. -->
+    <ShellContent
+        Route="StartupPage"
+        ContentTemplate="{DataTemplate views:StartupPage}" />
+
+    <ShellContent
+        Route="SetupPage"
+        ContentTemplate="{DataTemplate views:SetupWizardPage}" />
+
+    <TabBar>
+        <ShellContent
+            Title="Chat"
+            Icon="tab_chat.svg"
+            Route="ChatPage"
+            ContentTemplate="{DataTemplate views:ChatPage}" />
+
+        <ShellContent
+            Title="Documents"
+            Icon="tab_documents.svg"
+            Route="DocumentsPage"
+            ContentTemplate="{DataTemplate views:DocumentsPage}" />
+
+        <ShellContent
+            Title="Models"
+            Icon="tab_models.svg"
+            Route="ModelsPage"
+            ContentTemplate="{DataTemplate views:ModelsPage}" />
+
+        <ShellContent
+            Title="Settings"
+            Icon="tab_settings.svg"
+            Route="SettingsPage"
+            ContentTemplate="{DataTemplate views:SettingsPage}" />
+    </TabBar>
+
+</Shell>

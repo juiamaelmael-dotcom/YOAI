@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="OfflineAIAssistant.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:OfflineAIAssistant.Views.Components"
+    xmlns:vm="clr-namespace:OfflineAIAssistant.ViewModels"
+    x:DataType="vm:SettingsViewModel"
+    Shell.NavBarIsVisible="False"
+    Title="{Binding Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PageInsets}" Spacing="{StaticResource SpacingRegular}">
+            <VerticalStackLayout Spacing="3">
+                <Label Text="Settings" Style="{StaticResource HeadlineLabel}" FontSize="25" />
+                <Label Text="Control your private AI experience" Style="{StaticResource CaptionLabel}" />
+            </VerticalStackLayout>
+
+            <components:SectionCard Heading="Appearance">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Choose a theme. System follows your phone's appearance." Style="{StaticResource CaptionLabel}" />
+                    <Border Style="{StaticResource RaisedSurface}" Padding="10,0">
+                        <Picker Title="Theme" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}" SemanticProperties.Description="App theme" />
+                    </Border>
+                </VerticalStackLayout>
+            </components:SectionCard>
+
+            <Label Text="Privacy and device" Style="{StaticResource EyebrowLabel}" Margin="2,8,0,0" />
+            <VerticalStackLayout Spacing="0">
+                <Grid Padding="12,15" ColumnDefinitions="*,Auto">
+                    <Label Text="Memory" VerticalOptions="Center" SemanticProperties.Description="Manage assistant memory" />
+                    <Label Grid.Column="1" Text="›" Style="{StaticResource CaptionLabel}" FontSize="20" VerticalOptions="Center" />
+                    <Grid.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenMemoryCommand}" /></Grid.GestureRecognizers>
+                </Grid>
+                <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" />
+                <Grid Padding="12,15" ColumnDefinitions="*,Auto">
+                    <Label Text="Device compatibility" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="›" Style="{StaticResource CaptionLabel}" FontSize="20" VerticalOptions="Center" />
+                    <Grid.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenDeviceCompatibilityCommand}" /></Grid.GestureRecognizers>
+                </Grid>
+                <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" />
+                <Grid Padding="12,15" ColumnDefinitions="*,Auto">
+                    <Label Text="Privacy and licenses" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="›" Style="{StaticResource CaptionLabel}" FontSize="20" VerticalOptions="Center" />
+                    <Grid.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenLegalCommand}" /></Grid.GestureRecognizers>
+                </Grid>
+                <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" />
+                <Grid Padding="12,15" ColumnDefinitions="*,Auto">
+                    <Label Text="About YOAI" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="›" Style="{StaticResource CaptionLabel}" FontSize="20" VerticalOptions="Center" />
+                    <Grid.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenAboutCommand}" /></Grid.GestureRecognizers>
+                </Grid>
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource CardBorder}" Padding="14">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Image Source="assistant_logo.svg" WidthRequest="36" HeightRequest="36" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="YOAI" FontFamily="OpenSansSemibold" />
+                        <Label Text="Your Offline AI · Private by design" Style="{StaticResource CaptionLabel}" FontSize="12" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

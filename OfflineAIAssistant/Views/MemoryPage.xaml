@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="OfflineAIAssistant.Views.MemoryPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:OfflineAIAssistant.Views.Components"
+    xmlns:vm="clr-namespace:OfflineAIAssistant.ViewModels"
+    x:DataType="vm:MemoryViewModel"
+    Title="{Binding Title}">
+
+    <!-- The whole page scrolls as one. (The list is not a CollectionView: a scrolling list inside a scrolling page cannot be scrolled.) -->
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,32" Spacing="12">
+
+            <components:SectionCard Heading="Use memory in chats">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label
+                        Text="The assistant uses these facts in every chat. They stay on this phone and nothing is added unless you ask."
+                        Style="{StaticResource CaptionLabel}"
+                        VerticalOptions="Center" />
+                    <Switch
+                        Grid.Column="1"
+                        IsToggled="{Binding MemoryEnabled, Mode=OneWay}"
+                        Toggled="OnMemoryEnabledToggled"
+                        VerticalOptions="Center"
+                        SemanticProperties.Description="Use memory in chats" />
+                </Grid>
+            </components:SectionCard>
+
+            <components:SectionCard Heading="What the assistant is told">
+                <VerticalStackLayout Spacing="6">
+                    <Label
+                        Text="This is exactly what the assistant receives before your next message. Switched-off memories are not in it."
+                        Style="{StaticResource CaptionLabel}" />
+                    <Label Text="{Binding PromptPreview}" FontSize="12" />
+                    <Label
+                        Text="Messages already in an open chat can still mention a fact. Start a New chat for a completely clean start."
+                        Style="{StaticResource CaptionLabel}" />
+                </VerticalStackLayout>
+            </components:SectionCard>
+
+            <components:SectionCard Heading="Add a memory">
+                <VerticalStackLayout Spacing="8">
+                    <Border Style="{StaticResource CardBorder}" Padding="12,4">
+                        <Editor
+                            Placeholder="For example: I live in Davao"
+                            Text="{Binding NewText}"
+                            AutoSize="TextChanges"
+                            MaximumHeightRequest="120"
+                            MaxLength="500"
+                            BackgroundColor="Transparent"
+                            SemanticProperties.Description="Text to remember"
+                            TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
+                            PlaceholderColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
+                    </Border>
+                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasConversation}">
+                        <Label
+                            Text="{Binding ConversationTitle, StringFormat='Only for this chat: {0}'}"
+                            Style="{StaticResource CaptionLabel}"
+                            LineBreakMode="TailTruncation"
+                            VerticalOptions="Center" />
+                        <Switch
+                            Grid.Column="1"
+                            IsToggled="{Binding AddToThisChat}"
+                            SemanticProperties.Description="Only for this chat" />
+                    </Grid>
+                    <Button Text="Add" Command="{Binding AddCommand}" />
+                    <Label Text="Tip: in a chat you can also type &quot;Remember that ...&quot; or &quot;Forget that ...&quot;." Style="{StaticResource CaptionLabel}" />
+                </VerticalStackLayout>
+            </components:SectionCard>
+
+            <Border
+                Style="{StaticResource CardBorder}"
+                IsVisible="{Binding HasMessage}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding Message}" SemanticProperties.Description="{Binding Message}" />
+                    <Button Text="Dismiss" Style="{StaticResource SecondaryButton}" Command="{Binding DismissMessageCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Remembered facts" Style="{StaticResource SectionHeadingLabel}" Margin="0,8,0,0" />
+
+            <Label
+                Text="Nothing is remembered yet."
+                Style="{StaticResource CaptionLabel}"
+                HorizontalOptions="Center"
+                IsVisible="{Binding IsEmpty}" />
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MemoryItemViewModel">
+                        <Border Style="{StaticResource CardBorder}">
+                            <VerticalStackLayout Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Content}" />
+                                        <Label Text="{Binding ScopeText}" Style="{StaticResource CaptionLabel}" />
+                                    </VerticalStackLayout>
+                                    <Switch
+                                        Grid.Column="1"
+                                        IsToggled="{Binding IsEnabled, Mode=OneWay}"
+                                        Toggled="OnMemoryItemToggled"
+                                        VerticalOptions="Start"
+                                        SemanticProperties.Description="Use this memory" />
+                                </Grid>
+                                <HorizontalStackLayout Spacing="8">
+                                    <Button
+                                        Text="Edit"
+                                        Style="{StaticResource SecondaryButton}"
+                                        FontSize="13"
+                                        Padding="12,0"
+                                        Command="{Binding EditCommand}" />
+                                    <Button
+                                        Text="Delete"
+                                        Style="{StaticResource SecondaryButton}"
+                                        FontSize="13"
+                                        Padding="12,0"
+                                        Command="{Binding DeleteCommand}" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Button
+                Text="Delete all memories that apply everywhere"
+                Style="{StaticResource SecondaryButton}"
+                Margin="0,12,0,0"
+                Command="{Binding DeleteEverywhereCommand}" />
+            <Button
+                Text="Delete all memories of this chat"
+                Style="{StaticResource SecondaryButton}"
+                Command="{Binding DeleteThisChatCommand}"
+                IsVisible="{Binding HasConversation}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

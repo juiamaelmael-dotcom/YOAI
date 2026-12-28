@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="OfflineAIAssistant.Views.SetupWizardPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:OfflineAIAssistant.Views.Components"
+    xmlns:vm="clr-namespace:OfflineAIAssistant.ViewModels"
+    x:DataType="vm:SetupWizardViewModel"
+    Shell.NavBarIsVisible="False"
+    Title="Setup">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="20" RowSpacing="12">
+
+        <!-- Header: step counter and progress -->
+        <VerticalStackLayout Grid.Row="0" Spacing="6">
+            <Label Text="{Binding StepText}" Style="{StaticResource CaptionLabel}" />
+            <ProgressBar
+                Progress="{Binding StepProgress}"
+                ProgressColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                SemanticProperties.Description="Setup progress" />
+        </VerticalStackLayout>
+
+        <!-- Content: only the current step is visible -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16">
+
+                <!-- 1. Welcome -->
+                <VerticalStackLayout IsVisible="{Binding IsWelcomeStep}" Spacing="16">
+                    <Label Text="Welcome to Offline AI Assistant" Style="{StaticResource HeadlineLabel}" FontSize="26" />
+                    <Label
+                        Text="A private AI assistant that runs on your phone. Setup takes a few minutes: we check your phone, then download an AI model once."
+                        Style="{StaticResource CaptionLabel}" />
+                    <components:SectionCard Heading="What to expect">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Private: your data stays on this phone." />
+                            <Label Text="Offline: after setup, no internet is needed." />
+                            <Label Text="Your choice: you pick which model to download." />
+                        </VerticalStackLayout>
+                    </components:SectionCard>
+                </VerticalStackLayout>
+
+                <!-- 2. Privacy -->
+                <VerticalStackLayout IsVisible="{Binding IsPrivacyStep}" Spacing="16">
+                    <Label Text="Your data stays on your phone" Style="{StaticResource HeadlineLabel}" FontSize="26" />
+                    <components:SectionCard Heading="How this app treats your data">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Your conversations and documents are meant to stay on this device." />
+                            <Label Text="The only time this app uses the internet is to download the AI model you choose, from Hugging Face." />
+                            <Label Text="No account is needed, and this app does not collect analytics." />
+                            <Label Text="After setup, the app is designed to work without an internet connection." />
+                        </VerticalStackLayout>
+                    </components:SectionCard>
+                </VerticalStackLayout>
+
+                <!-- 3. Device check -->
+                <VerticalStackLayout IsVisible="{Binding IsDeviceStep}" Spacing="16">
+                    <Label Text="Checking your phone" Style="{StaticResource HeadlineLabel}" FontSize="26" />
+
+                    <ActivityIndicator
+                        IsRunning="{Binding IsCheckingDevice}"
+                        IsVisible="{Binding IsCheckingDevice}"
+                        Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+
+                    <components:SectionCard Heading="Result" IsVisible="{Binding DeviceCheckComplete}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding DeviceTitle}" Style="{StaticResource SectionHeadingLabel}" />
+                            <Label Text="{Binding DeviceSummary}" Style="{StaticResource CaptionLabel}" />
+                            <Label Text="{Binding DeviceDetails}" Style="{StaticResource CaptionLabel}" />
+                        </VerticalStackLayout>
+                    </components:SectionCard>
+
+                    <components:SectionCard Heading="Warnings" IsVisible="{Binding HasDeviceWarnings}">
+                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding DeviceWarnings}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Label Text="{Binding .}" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </components:SectionCard>
+
+                    <Button
+                        Text="Check again"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding RecheckDeviceCommand}" />
+                </VerticalStackLayout>
+
+                <!-- 4. Model choice -->
+                <VerticalStackLayout IsVisible="{Binding IsModelStep}" Spacing="16">
+                    <Label Text="Choose an AI model" Style="{StaticResource HeadlineLabel}" FontSize="26" />
+                    <Label
+                        Text="The model is downloaded once and stays on your phone. Tap a card to select it."
+                        Style="{StaticResource CaptionLabel}" />
+
+                    <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding ModelOptions}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ModelOptionViewModel">
+                                <Border
+                                    Style="{StaticResource CardBorder}"
+                                    Opacity="{Binding CardOpacity}"
+                                    SemanticProperties.Hint="Selects this model">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SelectCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <VerticalStackLayout Spacing="6">
+                                        <Label Text="{Binding Title}" Style="{StaticResource SectionHeadingLabel}" />
+                                        <Label Text="{Binding Description}" />
+                                        <Label Text="{Binding SizeText}" Style="{StaticResource CaptionLabel}" />
+                                        <Label Text="{Binding LicenseText}" Style="{StaticResource CaptionLabel}" />
+                                        <Label
+                                            Text="{Binding WarningText}"
+                                            IsVisible="{Binding HasWarning}"
+                                            Style="{StaticResource CaptionLabel}" />
+                                        <Label
+                                            Text="Selected"
+                                            IsVisible="{Binding IsSelected}"
+                                            Style="{StaticResource SectionHeadingLabel}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label
+                        Text="Slow internet? If a model file is already on this phone, you can use it instead of downloading."
+                        Style="{StaticResource CaptionLabel}" />
+                    <Button
+                        Text="Use a model file from this phone"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding ImportModelCommand}" />
+                    <Label
+                        Text="{Binding ImportMessage}"
+                        IsVisible="{Binding HasImportMessage}"
+                        Style="{StaticResource CaptionLabel}" />
+                </VerticalStackLayout>
+
+                <!-- 5. Download and verification -->
+                <VerticalStackLayout IsVisible="{Binding IsDownloadStep}" Spacing="16">
+                    <Label Text="Downloading your AI model" Style="{StaticResource HeadlineLabel}" FontSize="26" />
+                    <Label
+                        Text="Keep this screen open until it finishes. If it stops, tap Retry. It resumes where it left off."
+                        Style="{StaticResource CaptionLabel}" />
+
+                    <components:SectionCard Heading="Progress">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding InstallStageText}" Style="{StaticResource SectionHeadingLabel}" />
+                            <ProgressBar
+                                Progress="{Binding InstallFraction}"
+                                ProgressColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                                SemanticProperties.Description="Download progress" />
+                            <Label Text="{Binding InstallProgressText}" Style="{StaticResource CaptionLabel}" />
+                            <Label
+                                Text="{Binding ErrorText}"
+                                IsVisible="{Binding HasErrorText}" />
+                        </VerticalStackLayout>
+                    </components:SectionCard>
+
+                    <Button
+                        Text="Cancel download"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding CancelDownloadCommand}"
+                        IsVisible="{Binding ShowCancel}" />
+
+                    <Button
+                        Text="Retry"
+                        Command="{Binding RetryDownloadCommand}"
+                        IsVisible="{Binding ShowRetry}" />
+                </VerticalStackLayout>
+
+                <!-- 6. Done -->
+                <VerticalStackLayout IsVisible="{Binding IsDoneStep}" Spacing="16">
+                    <Label Text="You're all set" Style="{StaticResource HeadlineLabel}" FontSize="26" />
+                    <components:SectionCard Heading="Your model">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding DoneSummary}" />
+                            <Label
+                                Text="It is stored on this phone, so it stays available without an internet connection."
+                                Style="{StaticResource CaptionLabel}" />
+                        </VerticalStackLayout>
+                    </components:SectionCard>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Footer buttons -->
+        <VerticalStackLayout Grid.Row="2" Spacing="8">
+            <Button
+                Text="{Binding NextButtonText}"
+                Command="{Binding NextCommand}"
+                IsVisible="{Binding ShowNext}" />
+            <Button
+                Text="Back"
+                Style="{StaticResource SecondaryButton}"
+                Command="{Binding BackCommand}"
+                IsVisible="{Binding ShowBack}" />
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>

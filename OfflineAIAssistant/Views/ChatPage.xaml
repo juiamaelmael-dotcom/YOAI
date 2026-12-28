@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="OfflineAIAssistant.Views.ChatPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:OfflineAIAssistant.ViewModels"
+    x:DataType="vm:ChatViewModel"
+    Shell.NavBarIsVisible="False"
+    Title="{Binding Title}">
+
+    <!-- The conversation and history drawer share the same screen. -->
+    <Grid>
+
+        <!-- ===== Layer 1: the chat ===== -->
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto,Auto" Padding="16,8" ColumnSpacing="4">
+                <Image Source="assistant_logo.svg" WidthRequest="30" HeightRequest="30" VerticalOptions="Center" />
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0" Margin="8,0,4,0">
+                    <Label Text="YOAI" FontFamily="OpenSansSemibold" FontSize="15" />
+                    <Label Text="{Binding Title}" Style="{StaticResource CaptionLabel}" FontSize="11" LineBreakMode="TailTruncation" MaxLines="1" />
+                </VerticalStackLayout>
+                <Button Grid.Column="2" Text="History" Style="{StaticResource QuietButton}" Padding="6,0" FontSize="12" Command="{Binding ToggleHistoryCommand}" SemanticProperties.Description="Conversation history" />
+                <Button Grid.Column="3" Text="＋" Style="{StaticResource IconButton}" FontSize="19" Command="{Binding NewChatCommand}" SemanticProperties.Description="Start a new chat" />
+                <Button Grid.Column="4" Text="Memory" Style="{StaticResource QuietButton}" Padding="6,0" FontSize="12" Command="{Binding OpenMemoryCommand}" SemanticProperties.Description="Manage memory" />
+            </Grid>
+
+            <VerticalStackLayout Grid.Row="1" Padding="16,2,16,8" Spacing="6">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <Border Style="{StaticResource RaisedSurface}" Padding="10,0">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Label Text="MODEL" Style="{StaticResource EyebrowLabel}" VerticalOptions="Center" />
+                            <Picker Grid.Column="1" Title="Choose a model" ItemsSource="{Binding ModelNames}" SelectedItem="{Binding SelectedModelName}" IsVisible="{Binding HasModels}" IsEnabled="{Binding IsNotGenerating}" SemanticProperties.Description="Choose the chat model" />
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="1" BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceRaisedLight}, Dark={StaticResource SurfaceRaisedDark}}" StrokeThickness="0" Padding="11,0" VerticalOptions="Center">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
+                        <Label Text="ON DEVICE" Style="{StaticResource EyebrowLabel}" TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" IsVisible="{Binding CanUseDocuments}">
+                    <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                        <Label Text="Document context" FontFamily="OpenSansSemibold" FontSize="13" />
+                        <Label Text="{Binding DocumentsHint}" Style="{StaticResource CaptionLabel}" FontSize="11" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1" IsToggled="{Binding UseDocuments}" IsEnabled="{Binding IsNotGenerating}" VerticalOptions="Center" SemanticProperties.Description="Include indexed documents in chat" />
+                </Grid>
+                <Label Text="{Binding DocumentsHint}" Style="{StaticResource CaptionLabel}" IsVisible="{Binding ShowDocumentsHint}" />
+                <Label Text="{Binding ModelStatusText}" Style="{StaticResource CaptionLabel}" FontSize="11" />
+                <Label Text="{Binding MemoryStatusText}" Style="{StaticResource CaptionLabel}" FontSize="11" IsVisible="{Binding HasMemoryStatus}" />
+                <Label Text="{Binding ResponseInfoText}" Style="{StaticResource CaptionLabel}" FontSize="11" IsVisible="{Binding HasResponseInfo}" />
+
+                <Border Style="{StaticResource CardBorder}" Padding="12" IsVisible="{Binding NoModels}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Text="No model is ready. Install one to start chatting." Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="Models" Style="{StaticResource QuietButton}" Command="{Binding OpenModelsCommand}" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource CardBorder}" Padding="12" IsVisible="{Binding HasError}" Stroke="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Text="{Binding ErrorText}" TextColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" VerticalOptions="Center" SemanticProperties.Description="{Binding ErrorText}" />
+                        <Button Grid.Column="1" Text="Dismiss" Style="{StaticResource QuietButton}" Command="{Binding DismissErrorCommand}" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Messages -->
+            <CollectionView
+                x:Name="MessagesView"
+                Grid.Row="2"
+                ItemsSource="{Binding Messages}"
+                SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MessageItemViewModel">
+                        <Grid Padding="16,5">
+                            <Border IsVisible="{Binding IsUser}" HorizontalOptions="End" MaximumWidthRequest="320" Padding="14,10" StrokeThickness="0" BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceRaisedLight}, Dark={StaticResource SurfaceRaisedDark}}">
+                                <Border.StrokeShape><RoundRectangle CornerRadius="18,18,5,18" /></Border.StrokeShape>
+                                <Label Text="{Binding Text}" TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
+                            </Border>
+                            <VerticalStackLayout IsVisible="{Binding IsAssistant}" HorizontalOptions="Start" MaximumWidthRequest="340" Padding="2,3" Spacing="5">
+                                <Label FormattedText="{Binding Formatted}" IsVisible="{Binding HasText}" LineBreakMode="WordWrap" />
+                                <Label Text="Thinking…" Style="{StaticResource CaptionLabel}" IsVisible="{Binding ShowThinking}" />
+                                <Label Text="{Binding SourcesText}" Style="{StaticResource CaptionLabel}" IsVisible="{Binding HasSources}" />
+                                <Label Text="{Binding Note}" Style="{StaticResource CaptionLabel}" IsVisible="{Binding HasNote}" />
+                                <Label Text="{Binding Meta}" Style="{StaticResource CaptionLabel}" FontSize="11" IsVisible="{Binding HasMeta}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <VerticalStackLayout Grid.Row="2" IsVisible="{Binding IsEmpty}" HorizontalOptions="Center" VerticalOptions="Center" Padding="28" Spacing="10">
+                <Image Source="assistant_logo.svg" WidthRequest="44" HeightRequest="44" HorizontalOptions="Center" />
+                <Label Text="What can I help with?" Style="{StaticResource SectionHeadingLabel}" HorizontalTextAlignment="Center" />
+                <Label Text="Your private assistant. On-device, offline, and ready when you are." Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+                <Label Text="Ask a question  ·  Explain a topic  ·  Read a photo" Style="{StaticResource CaptionLabel}" FontSize="12" HorizontalTextAlignment="Center" Margin="0,8,0,0" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Row="3" Spacing="4" Padding="12,6,12,8">
+                <Label Text="{Binding PhotoStatusText}" Style="{StaticResource CaptionLabel}" IsVisible="{Binding HasPhotoStatus}" LineBreakMode="TailTruncation" Margin="4,0" />
+                <Border Style="{StaticResource ComposerSurface}">
+                    <Grid ColumnDefinitions="42,*,44" ColumnSpacing="4">
+                        <Button Text="＋" Style="{StaticResource IconButton}" Command="{Binding AddPhotoCommand}" IsEnabled="{Binding CanAttachPhoto}" VerticalOptions="Center" SemanticProperties.Description="Choose and index a photo" />
+                        <Editor Grid.Column="1" Placeholder="Message YOAI…" Text="{Binding InputText}" AutoSize="TextChanges" MaximumHeightRequest="112" BackgroundColor="Transparent" VerticalOptions="Center" SemanticProperties.Description="Message to the assistant" />
+                        <Button Grid.Column="2" Text="↑" VerticalOptions="Center" Command="{Binding SendCommand}" IsVisible="{Binding IsNotGenerating}" SemanticProperties.Description="Send message" Padding="0" FontSize="20" CornerRadius="16" MinimumHeightRequest="40" MinimumWidthRequest="40" />
+                        <Button Grid.Column="2" Text="■" Style="{StaticResource SecondaryButton}" VerticalOptions="Center" Command="{Binding StopCommand}" IsVisible="{Binding IsGenerating}" SemanticProperties.Description="Stop generating" Padding="0" FontSize="16" CornerRadius="16" MinimumHeightRequest="40" MinimumWidthRequest="40" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Conversation history -->
+        <Grid IsVisible="{Binding IsHistoryOpen}">
+            <BoxView Color="#000000" Opacity="0.58">
+                <BoxView.GestureRecognizers><TapGestureRecognizer Command="{Binding CloseHistoryCommand}" /></BoxView.GestureRecognizers>
+            </BoxView>
+            <Border Style="{StaticResource CardBorder}" HorizontalOptions="Start" WidthRequest="300" MaximumWidthRequest="340" Margin="0,0,24,0" Padding="16">
+                <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="History" Style="{StaticResource SectionHeadingLabel}" />
+                            <Label Text="Your recent conversations" Style="{StaticResource CaptionLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="＋" Style="{StaticResource IconButton}" Command="{Binding NewChatCommand}" SemanticProperties.Description="Start a new chat" />
+                    </Grid>
+                    <Grid Grid.Row="1">
+                        <CollectionView ItemsSource="{Binding History}" SelectionMode="None">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ConversationItemViewModel">
+                                    <Grid ColumnDefinitions="3,*,Auto" Padding="8,10" ColumnSpacing="10">
+                                        <BoxView Grid.Column="0" WidthRequest="2" CornerRadius="2" IsVisible="{Binding IsCurrent}" Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                            <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="14" MaxLines="2" LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding UpdatedText}" Style="{StaticResource CaptionLabel}" FontSize="11" />
+                                        </VerticalStackLayout>
+                                        <HorizontalStackLayout Grid.Column="2" Spacing="0" VerticalOptions="Center">
+                                            <Button Text="Edit" Style="{StaticResource QuietButton}" Padding="4,0" FontSize="11" Command="{Binding RenameCommand}" />
+                                            <Button Text="×" Style="{StaticResource QuietButton}" Padding="4,0" FontSize="16" Command="{Binding DeleteCommand}" SemanticProperties.Description="Delete conversation" />
+                                        </HorizontalStackLayout>
+                                        <Grid.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenCommand}" /></Grid.GestureRecognizers>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                        <Label Text="No conversations yet." Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" VerticalOptions="Start" Margin="0,24" IsVisible="{Binding NoHistory}" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+    </Grid>
+</ContentPage>

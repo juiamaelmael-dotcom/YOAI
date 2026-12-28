@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="OfflineAIAssistant.Views.StartupPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:OfflineAIAssistant.ViewModels"
+    x:DataType="vm:StartupViewModel"
+    Shell.NavBarIsVisible="False"
+    Title="Starting">
+
+    <VerticalStackLayout Padding="32" Spacing="16" VerticalOptions="Center">
+
+        <Label
+            Text="YOAI"
+            Style="{StaticResource HeadlineLabel}"
+            HorizontalTextAlignment="Center" />
+
+        <Label
+            Text="Your Offline AI"
+            Style="{StaticResource CaptionLabel}"
+            HorizontalTextAlignment="Center" />
+
+        <ActivityIndicator
+            IsRunning="{Binding IsBusy}"
+            IsVisible="{Binding IsBusy}"
+            Color="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+
+        <Label
+            Text="{Binding StatusText}"
+            Style="{StaticResource CaptionLabel}"
+            HorizontalTextAlignment="Center" />
+
+        <Button Text="Try again" Command="{Binding StartCommand}" IsVisible="{Binding HasError}" />
+
+    </VerticalStackLayout>
+</ContentPage>

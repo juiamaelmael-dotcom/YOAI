@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="OfflineAIAssistant.Views.DocumentsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:OfflineAIAssistant.Views.Components"
+    xmlns:vm="clr-namespace:OfflineAIAssistant.ViewModels"
+    x:DataType="vm:DocumentsViewModel"
+    Shell.NavBarIsVisible="False"
+    Title="{Binding Title}">
+
+    <!-- Document library and detail overlay. -->
+    <Grid>
+
+        <!-- ===== Layer 1: import, search setup and the list ===== -->
+        <Grid RowDefinitions="Auto,Auto,*">
+
+            <ScrollView Grid.Row="0" MaximumHeightRequest="460">
+                <VerticalStackLayout Padding="20,16,20,10" Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                            <Label Text="Documents" Style="{StaticResource HeadlineLabel}" FontSize="25" />
+                            <Label Text="Your private, on-device library" Style="{StaticResource CaptionLabel}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Import" VerticalOptions="Center" Command="{Binding ImportCommand}" IsEnabled="{Binding IsNotWorking}" SemanticProperties.Hint="Opens the file picker" />
+                    </Grid>
+                    <Label Text="TXT, Markdown, PDF, JPEG and PNG. Photos are read on this phone." Style="{StaticResource CaptionLabel}" FontSize="12" />
+
+                    <!-- Search is not set up yet -->
+                    <components:SectionCard Heading="Document search" IsVisible="{Binding NoSearchModel}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label
+                                Text="To let the assistant answer from your documents, download the small search model (about 140 MB). It works offline."
+                                Style="{StaticResource CaptionLabel}" />
+                            <Button
+                                Text="Get the search model"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding OpenModelsCommand}"
+                                SemanticProperties.Hint="Opens the Models tab" />
+                        </VerticalStackLayout>
+                    </components:SectionCard>
+
+                    <!-- Search is set up -->
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding HasSearchModel}">
+                        <Label Text="{Binding SearchSummary}" Style="{StaticResource CaptionLabel}" />
+                        <Button
+                            Text="Index documents"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding IndexAllCommand}"
+                            IsEnabled="{Binding CanIndexAll}"
+                            SemanticProperties.Hint="Makes your documents searchable by the assistant" />
+                    </VerticalStackLayout>
+
+                    <!-- Import or indexing in progress -->
+                    <components:SectionCard Heading="In progress" IsVisible="{Binding IsWorking}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding OperationText}" Style="{StaticResource SectionHeadingLabel}" />
+                            <ProgressBar
+                                Progress="{Binding OperationFraction}"
+                                ProgressColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}"
+                                SemanticProperties.Description="Progress" />
+                            <Label Text="{Binding OperationProgressText}" Style="{StaticResource CaptionLabel}" />
+                            <Button Text="Stop" Style="{StaticResource SecondaryButton}" Command="{Binding CancelWorkCommand}" />
+                        </VerticalStackLayout>
+                    </components:SectionCard>
+
+                    <Label
+                        Text="{Binding StorageText}"
+                        Style="{StaticResource CaptionLabel}"
+                        IsVisible="{Binding HasStorageText}" />
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- Result of the last import or indexing run (successes and problems) -->
+            <Border
+                Grid.Row="1"
+                Style="{StaticResource CardBorder}"
+                Margin="20,0,20,8"
+                IsVisible="{Binding HasMessage}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding Message}" SemanticProperties.Description="{Binding Message}" />
+                    <Button Text="Dismiss" Style="{StaticResource SecondaryButton}" Command="{Binding DismissMessageCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <CollectionView
+                Grid.Row="2"
+                ItemsSource="{Binding Documents}"
+                SelectionMode="None"
+                Margin="20,0">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DocumentItemViewModel">
+                        <Border
+                            Style="{StaticResource CardBorder}"
+                            Margin="0,4"
+                            SemanticProperties.Hint="Opens the document details">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                <Border BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceRaisedLight}, Dark={StaticResource SurfaceRaisedDark}}" StrokeThickness="0" WidthRequest="42" HeightRequest="42" VerticalOptions="Start">
+                                    <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                                    <Label Text="{Binding Document.FileType}" FontSize="10" FontFamily="OpenSansSemibold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                    <Label Text="{Binding Title}" Style="{StaticResource SectionHeadingLabel}" FontSize="15" MaxLines="2" LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding Summary}" Style="{StaticResource CaptionLabel}" FontSize="12" />
+                                    <Label Text="{Binding IndexText}" TextColor="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" FontSize="12" IsVisible="{Binding HasIndexText}" />
+                                    <Label Text="{Binding ImportedText}" Style="{StaticResource CaptionLabel}" FontSize="11" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Label
+                Grid.Row="2"
+                Text="Your library is empty. Import a document or photo to get started."
+                Style="{StaticResource CaptionLabel}"
+                HorizontalTextAlignment="Center"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                Margin="32"
+                IsVisible="{Binding IsEmpty}" />
+        </Grid>
+
+        <!-- ===== Layer 2: details panel ===== -->
+        <Grid IsVisible="{Binding HasDetails}">
+
+            <BoxView Color="#000000" Opacity="0.45">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CloseDetailsCommand}" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
+            <Border Style="{StaticResource CardBorder}" Margin="16">
+                <Grid RowDefinitions="*,Auto" RowSpacing="12">
+                    <ScrollView Grid.Row="0">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{Binding DetailTitle}" Style="{StaticResource SectionHeadingLabel}" />
+                            <components:InfoRow Caption="Type" Value="{Binding DetailType}" />
+                            <components:InfoRow Caption="Size" Value="{Binding DetailSize}" />
+                            <components:InfoRow Caption="Pages" Value="{Binding DetailPages}" />
+                            <components:InfoRow Caption="Characters" Value="{Binding DetailChars}" />
+                            <components:InfoRow Caption="Imported" Value="{Binding DetailImported}" />
+                            <components:InfoRow Caption="Document search" Value="{Binding DetailSearch}" />
+
+                            <Label Text="SHA-256 (used to detect duplicates)" Style="{StaticResource CaptionLabel}" />
+                            <Label Text="{Binding DetailHash}" FontSize="12" LineBreakMode="CharacterWrap" />
+
+                            <Label Text="Text preview" Style="{StaticResource SectionHeadingLabel}" FontSize="16" Margin="0,8,0,0" />
+                            <Label Text="{Binding DetailPreviewNote}" Style="{StaticResource CaptionLabel}" />
+                            <Label Text="{Binding DetailPreview}" />
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <VerticalStackLayout Grid.Row="1" Spacing="8">
+                        <Button
+                            Text="Index this document"
+                            Command="{Binding IndexSelectedCommand}"
+                            IsVisible="{Binding CanIndexSelected}" />
+                        <HorizontalStackLayout Spacing="8">
+                            <Button Text="Close" Style="{StaticResource SecondaryButton}" Command="{Binding CloseDetailsCommand}" />
+                            <Button Text="Delete" Style="{StaticResource SecondaryButton}" Command="{Binding DeleteSelectedCommand}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+        </Grid>
+
+    </Grid>
+</ContentPage>

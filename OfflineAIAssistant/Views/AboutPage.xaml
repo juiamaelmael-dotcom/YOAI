@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="OfflineAIAssistant.Views.AboutPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:components="clr-namespace:OfflineAIAssistant.Views.Components"
+    xmlns:vm="clr-namespace:OfflineAIAssistant.ViewModels"
+    x:DataType="vm:AboutViewModel"
+    Title="{Binding Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+
+            <Image
+                Source="assistant_logo.svg"
+                HeightRequest="180"
+                WidthRequest="180"
+                Aspect="AspectFit"
+                HorizontalOptions="Center"
+                SemanticProperties.Description="Offline AI Assistant logo" />
+
+            <Label
+                Text="Your Offline AI"
+                Style="{StaticResource CaptionLabel}"
+                HorizontalTextAlignment="Center" />
+
+            <Label
+                Text="Made by Juiamael Julkeple"
+                Style="{StaticResource CaptionLabel}"
+                HorizontalTextAlignment="Center" />
+
+            <components:SectionCard Heading="Application">
+                <VerticalStackLayout Spacing="8">
+                    <components:InfoRow Caption="Name" Value="{Binding AppName}" />
+                    <components:InfoRow Caption="Version" Value="{Binding Version}" />
+                    <components:InfoRow Caption="Build" Value="{Binding Build}" />
+                    <components:InfoRow Caption="Package" Value="{Binding PackageName}" />
+                </VerticalStackLayout>
+            </components:SectionCard>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
