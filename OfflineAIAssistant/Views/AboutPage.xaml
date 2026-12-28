@@ -25,7 +25,7 @@
                 HorizontalTextAlignment="Center" />
 
             <Label
-                Text="Made by Juiamael Julkeple"
+                Text="Made by -Juiamael Julkeple-"
                 Style="{StaticResource CaptionLabel}"
                 HorizontalTextAlignment="Center" />
 
